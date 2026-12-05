@@ -1,110 +1,83 @@
-# ATLAS · FIRST SHIFT · Robotics & Automation Lab (VR)
+﻿# ATLAS Robotics and Automation Lab VR
 
-An immersive VR training experience: a new trainee at the ATLAS robotics facility must verify six robot systems: joints, inverse kinematics, programming, grippers, safety and legged locomotion. ECHO, a holographic assistant, guides each step. Built in Unity 6 (URP, XR Interaction Toolkit 3) for Meta Quest, using NVIDIA SimReady robots rigged in Blender.
-
-Full technical notes: [FIRST_SHIFT_README.md](FIRST_SHIFT_README.md)
-
----
-
-## Quick start
-1. Open the project in **Unity 6000.6.3f1**.
-2. Press **Play** from any scene. **Robotics Lab ▸ Play Mode ▸ Always Start In Robotics Lab** loads `Assets/Robotics/Scenes/RoboticsLab.unity`.
-3. **No headset?** The default mode, **XR Interaction Simulator**, gives mouse and keyboard control: hold the right mouse button to look, WASD to move, the left mouse button for trigger, G for grip.
-   With a headset or the Meta XR Simulator, choose **Robotics Lab ▸ Play Mode ▸ Headset or Meta XR Simulator (OpenXR)**.
-4. To rebuild the scene: **Robotics Lab ▸ Build Lab Scene**. Then bake the lighting: **Robotics Lab ▸ Lighting ▸ Bake (GPU, async)**.
+ATLAS is a VR training lab built in Unity 6 (URP) for Meta Quest. It teaches core industrial robotics concepts through six hands-on stations: joint-space motion, inverse kinematics, waypoint programming, gripper manipulation, safety systems, and legged locomotion. The project also runs without a headset through the XR Interaction Simulator.
 
 ![XRI simulator in Play mode](Docs/Images/10_xri_simulator_play.png)
 
----
+## Why this project exists
 
-## The story
-| Ch | Robot | Concept | Task |
-|---|---|---|---|
-| 01 | Universal Robots UR17g | Joints, DOF, forward kinematics | Jog joints to put the tool in the green sphere |
-| 02 | Franka FR3 (7-DOF) | Inverse kinematics, redundancy | Drag the orange IK handle into the target |
-| 03 | FANUC CRX-10iA | Waypoints and programming | Record 3 waypoints, Run, Home |
-| 04 | Robotiq 2F-85 | End effectors | Pick the blue part and place it in the zone |
-| 05 | Comau N-220 | Safety cells, light curtains | Program from outside the fence (entering trips a simulated E-stop) |
-| 06 | DEEP Robotics Lite3 | Quadruped gaits | Trot, tune frequency, Sit |
+Robotics concepts are easier to understand when the machine can be moved and tested directly. This project puts the learner inside one facility where they can jog a 6-DOF arm, move an IK target on a redundant 7-DOF arm, record robot waypoints, operate a gripper, trigger a simulated safety stop, and tune a quadruped gait. A holographic assistant named ECHO guides the sequence.
 
-Then the final verification (six scenario questions plus a reflection question) and the **DEMONSTRATION READY** finale.
+## Training sequence
+
+Chapter 01 uses a Universal Robots UR17g to teach joints, degrees of freedom, and forward kinematics. The learner jogs joints to place the tool in a target sphere.
+Chapter 02 uses a Franka FR3 to teach inverse kinematics and redundancy. The learner drags an IK handle into the target.
+Chapter 03 uses a FANUC CRX-10iA to teach waypoint programming. The learner records three waypoints, runs the program, and returns the robot home.
+Chapter 04 uses a Robotiq 2F-85 to teach end effectors and manipulation. The learner picks a blue part and places it in the target zone.
+Chapter 05 uses a Comau N-220 to teach safety cells and light curtains. The learner programs from outside the fence; entering the cell triggers a simulated emergency stop.
+Chapter 06 uses a DEEP Robotics Lite3 to teach quadruped gaits. The learner trots, tunes frequency, and commands a sit.
+
+After the six stations, the learner completes a verification console with scenario questions and a reflection prompt, then unlocks the final DEMONSTRATION READY sequence.
 
 ![Hub and finale](Docs/Images/04_story_finale_hub.png)
 
----
+## Technical work
 
-## Robots: SimReady to Blender to Unity
-30 SimReady USD robots were downloaded from the vendors' Hugging Face datasets. `Tools/Blender/rig_simready.py` builds a bone per physics joint (bone Y = joint axis), rigid-binds each link and exports FBX plus a joint-limits JSON file.
+Robot pipeline. The project starts from 30 NVIDIA and vendor SimReady USD robot assets. I wrote Blender Python tools to read UsdPhysics joint data (pivot, axis, limits, parent and child links), generate one bone per physical joint, rigid-bind link meshes, and export Unity-ready FBX files with joint-limit JSON. The main tools are in Tools/Blender: rig_simready.py, verify_rig.py, extract_usd_data.py, inspect_usd.py, and prepare_environment.py.
 
 ![Blender rigs posed](Docs/Images/01_blender_rigs_posed.png)
 ![First Unity stations](Docs/Images/02_first_unity_stations.jpg)
 
-The **Robot Gallery** shows 24 more robots with manufacturer spec plaques, from `Assets/Robotics/Data/robot_specs.json`.
+Runtime systems. The C# runtime is split into small components under Assets/Robotics/Code/Runtime. RobotArticulation.cs applies joint limits and state to rigged robots. CCDIKSolver.cs provides CCD inverse kinematics for the 7-DOF lesson. GripperController.cs handles gripper actuation and pick/place interaction. QuadrupedGait.cs controls gait and frequency tuning for the Lite3. SafetyFenceMonitor.cs implements light-curtain and fence safety logic with a simulated emergency stop. VerletCable.cs simulates teach-pendant cables with Verlet integration. LessonStation.cs and TeachPendant.cs handle station controls. LabStoryManager.cs and AssessmentConsole.cs manage progression, verification, and completion.
+
+Robot data. A gallery presents 24 additional robots with manufacturer spec plaques. Specs are stored in Assets/Robotics/Data/robot_specs.json and merged with physical data extracted from USD sources.
 
 ![Robot gallery](Docs/Images/05_robot_gallery.png)
 
----
-
-## Environment
-Two supplied FBX models were cleaned in Blender: missing textures replaced, people and logos removed, and the meshes decimated for Quest. They became the **ATLAS lobby** and the **research lab**.
-
-![Source environments](Docs/Images/03_source_environments.png)
-
-**Facility shell** (`LabFacility.cs`): the original layout left the lobby, hall, gallery and lab floating apart (below). They are now enclosed in one building, with perimeter walls and trim, an annex for the research lab, a roof with an open atrium over the verification hall, and an exterior ground slab.
-
-![Layout before the facility shell](Docs/Images/11_layout_before_facility_shell.png)
-
----
-
-## UI: Meta UI Kit
-Every panel (pendants, boards, ECHO captions, hub, assessment, clipboard) is built from the **Meta Interaction SDK UI Set** (Quest Dark theme), driven by XRI rays. The supplied **clipboard** model is a grabbable, live trainee checklist.
+Interaction and UI. XR Interaction Toolkit 3.6 handles rays, grabbing, teleport, and simulator input. Meta Interaction SDK UI Set (Quest Dark theme) provides the world-space UI for pendants, boards, ECHO captions, hub UI, assessment, and the trainee clipboard. DOTween drives door motion, completion feedback, and caption pop-in. Animation Rigging drives gallery humanoid head tracking. Timeline drives the final DEMONSTRATION READY hologram sequence.
 
 ![Meta UI pendant and clipboard](Docs/Images/06_meta_ui_clipboard_pendant.jpg)
 
----
-
-## Look: shaders, lighting and baked GI
-- **Poly Haven CC0:** workshop HDRI sky; concrete, plaster and metal PBR materials.
-- **Custom URP shaders** (Quest-safe): `Hologram` (ECHO), `EnergyField` (targets and light curtain), `PulseGlow` (pads and lamps).
-- **Post-processing** (LDR-tuned) and box-projected reflection probes.
+Environment and rendering. Two supplied environment FBX models were cleaned in Blender by fixing missing textures, removing unnecessary meshes, and decimating geometry for Quest. The final facility shell includes the lobby, hall, gallery, lab annex, roof, atrium, and exterior ground. The project uses custom Quest-safe URP shaders (Hologram, EnergyField, PulseGlow), Poly Haven CC0 PBR materials and HDRI, box-projected reflection probes, and baked global illumination with lightmaps, shadowmask, area lights, and light probes.
 
 ![Shaders and lighting](Docs/Images/07_shaders_lighting.jpg)
-
-- **Baked GI:** lightmaps with 3 bounces and AO, a shadowmask, 14+ soft area lights and 441 light probes.
-
 ![Baked GI](Docs/Images/08_baked_gi.jpg)
-![Lobby lit from probes](Docs/Images/09_baked_gi_lobby_fix.jpg)
 
----
+## Running the project
 
-## Packages used
-| Package | How it's used |
-|---|---|
-| XR Interaction Toolkit 3.6 | Rays, grabbing, teleport, XR Interaction Simulator |
-| Meta Interaction SDK 209 (UI Set) | All UI components and the Quest theme |
-| **Timeline** | `Finale_DemonstrationReady.playable`: a facility hologram rises and spins above the hub at DEMONSTRATION READY |
-| **Animation Rigging** | Gallery humanoids (AgiBot A3, DR02 Pro, Asimov 1) turn their heads toward the learner (`MultiAimConstraint` + `HeadTracking`) |
-| **DOTween** 1.3.045 (`Assets/Plugins/Demigiant`) | Eased lab-door slide with an unlock nudge, hub lamp and lesson board "punch" on completion, ECHO caption pop-in |
-| **Obi Rope**: *not installed* | A paid Asset Store product with no free or package-manager version. `VerletCable` (free, Verlet physics) is used instead for the teach-pendant cables to each controller cabinet. Swap in Obi Rope once you own it |
-| AI Navigation, Unity Behavior, Yarn Spinner, Meta XR Audio | Installed, ready for NPCs, dialogue and spatial audio |
+Open the project in Unity 6000.6.3f1.
+Press Play from any scene. The menu path Robotics Lab, Play Mode, Always Start In Robotics Lab loads Assets/Robotics/Scenes/RoboticsLab.unity.
+For no-headset testing, use XR Interaction Simulator (default). Hold right mouse to look, use WASD to move, left mouse for trigger, and G for grip.
+For headset or Meta XR Simulator testing, select Robotics Lab, Play Mode, Headset or Meta XR Simulator (OpenXR).
+To rebuild scene content, use Robotics Lab, Build Lab Scene.
+To bake lighting, use Robotics Lab, Lighting, Bake (GPU, async).
 
----
+## Project structure
 
-## Folder structure
-```
-Assets/Robotics/
-  Art/       Models · Environment · Props · Materials · Shaders · Textures/PolyHaven
-  Code/      Runtime/{Robots, Lessons, Story, UI, XR} · Editor
-  Data/      robot_specs.json · usd_physical_data.json
-  Resources/ Scenes/ Settings/ Timelines/
-Assets/Plugins/Demigiant/DOTween
-SourceAssets/   SimReady USDs + .blend working files
-Tools/Blender/  rigging, environment cleanup and data-extraction scripts
-Docs/Images/    screenshots used in this README
-```
+Assets/Robotics/Art contains models, environment assets, props, materials, shaders, and Poly Haven textures.
+Assets/Robotics/Code contains Runtime systems (Robots, Lessons, Story, UI, XR) and Editor tools.
+Assets/Robotics/Data contains robot_specs.json and usd_physical_data.json.
+Assets/Robotics/Scenes contains the RoboticsLab scene.
+Assets/Robotics/Settings and Resources contain project and runtime settings.
+Tools/Blender contains USD inspection, rigging, data extraction, and environment cleanup scripts.
+SourceAssets contains SimReady USD files and Blender working files.
+Docs/Images contains README screenshots.
+
+## Dependencies
+
+XR Interaction Toolkit 3.6 is used for XR interaction, teleport, and simulator input.
+Meta XR Interaction SDK 209 (UI Set) is used for world-space UI.
+Timeline is used for the finale sequence.
+Animation Rigging is used for humanoid head tracking.
+DOTween 1.3.045 is used for procedural UI and mechanical feedback.
+AI Navigation, Unity Behavior, Yarn Spinner, and Meta XR Audio are installed for future extension.
+
+Obi Rope was evaluated but not used because it is a paid Asset Store dependency without a free package-manager distribution in this setup. VerletCable provides the in-project cable simulation.
 
 ## Credits and licenses
-- Robots: NVIDIA SimReady / vendor datasets on Hugging Face (see each package's LICENSE).
-- HDRI and textures: Poly Haven, CC0.
-- DOTween: Demigiant, free version.
-- Meta Interaction SDK: Oculus SDK License.
+
+Robot assets come from NVIDIA SimReady and vendor datasets on Hugging Face; see each source license.
+HDRI and textures come from Poly Haven under CC0.
+DOTween is from Demigiant.
+Meta Interaction SDK is covered by the Oculus SDK License.
+Unity packages are covered by their respective Unity package licenses.

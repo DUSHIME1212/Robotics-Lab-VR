@@ -1,4 +1,4 @@
----
+﻿---
 license: cc-by-4.0
 viewer: false
 task_categories:
@@ -14,11 +14,11 @@ tags:
 - 3d
 ---
 
-# Asimov 1 — SimReady USD
+# Asimov 1 â€” SimReady USD
 
-USD simulation asset for the Asimov 1 humanoid robot, prepared against the SimReady Robot-Body profile. This dataset contains the packaged USD asset and its validation, benchmark, and packaging metadata—not the full engineering source repository.
+USD simulation asset for the Asimov 1 humanoid robot, prepared against the SimReady Robot-Body profile. This dataset contains the packaged USD asset and its validation, benchmark, and packaging metadataâ€”not the full engineering source repository.
 
-**Full project sources:** https://github.com/menloresearch/asimov-1 — mechanical and electrical designs, URDF-related sources, software, and project documentation. Those sources carry their own applicable licenses.
+**Full project sources:** https://github.com/menloresearch/asimov-1 â€” mechanical and electrical designs, URDF-related sources, software, and project documentation. Those sources carry their own applicable licenses.
 
 ## Robot overview
 
@@ -39,7 +39,7 @@ Height and nominal mass are project specifications, not newly measured simulatio
 - Package license: **CC-BY-4.0**
 - Tested with Isaac Sim **6.1.0.0** and SimReady benchmark **2026.8.0.post1**.
 
-Package integrity: [package definition](asimov_1/com.nvidia.simready.packaging.json) · [bill of materials and SHA-256 hashes](asimov_1/.metadata/com.nvidia.simready.packaging.bom.json) · [detailed asset README](asset-description.txt).
+Package integrity: [package definition](asimov_1/com.nvidia.simready.packaging.json) Â· [bill of materials and SHA-256 hashes](asimov_1/.metadata/com.nvidia.simready.packaging.bom.json) Â· [detailed asset README](asset_description.txt).
 
 ### Download and open in Isaac Sim
 
@@ -55,9 +55,10 @@ hf download Menlo/asimov-1-simready-usd \
 If access requires authentication, run `hf auth login` first. The download includes the configuration layers, hidden metadata and thumbnail directories; preserve their relative paths rather than copying only the root USD.
 
 1. Launch Isaac Sim (tested with **6.1.0.0**).
-2. Choose **File → Open** and select `asimov-1-simready/asimov_1/simready_usd/asimov_1.usd` beneath your download location.
+2. Choose **File â†’ Open** and select `asimov-1-simready/asimov_1/simready_usd/asimov_1.usd` beneath your download location.
 3. To integrate the robot into an existing scene instead, add the root USD as a reference and configure the surrounding scene separately.
 
 This opens the robot asset, not a complete simulation application. Supply ground, lighting and physics-scene settings as needed for your use case. Opening the USD or pressing Play does not provide a balance or locomotion controller. Validate the behaviour you need in your own engine and scene before relying on it.
 
 Materials reference NVIDIA's runtime-provided `OmniPBR.mdl`, which is intentionally not redistributed here. Use an Isaac Sim/Omniverse installation that supplies that runtime library.
+
